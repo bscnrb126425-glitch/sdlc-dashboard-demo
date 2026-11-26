@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>SDLC Security Threat Monitoring Dashboard</h1>
+  <div style="display: flex; gap: 20px; margin: 20px 0;">
+    <div style="padding: 15px; background: #e9ecef; border-radius: 5px;">
+      <h3>Total Threats</h3>
+      <p style="font-size: 24px; font-weight: bold;">{{ total_threats }}</p>
+    </div>
+    <div style="padding: 15px; background: #d4edda; border-radius: 5px;">
+      <h3>Resolved</h3>
+      <p style="font-size: 24px; font-weight: bold;">{{ resolved }}</p>
+    </div>
+  </div>
+  <h2>Threat Analysis</h2>
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; margin: 20px 0;">
+    {% if severity_chart %}
+      <div>
+        <h4>By Severity</h4>
+        <img src="data:image/png;base64,{{ severity_chart }}" alt="Threats by Severity" style="max-width: 350px;">
+      </div>
+    {% endif %}
+    {% if pillar_chart %}
+      <div>
+        <h4>By SITF Pillar</h4>
+        <img src="data:image/png;base64,{{ pillar_chart }}" alt="Threats by Pillar" style="max-width: 350px;">
+      </div>
+    {% endif %}
+  </div>
+  <h2>Recent Threat Records</h2>
+  <table border="1" cellpadding="8" cellspacing="0" style="margin-top: 10px;">
+    <tr style="background: #f1f1f1;">
+      <th>Pillar</th><th>Severity</th><th>Title</th><th>Status</th>
+    </tr>
+    {% for threat in threats %}
+    <tr>
+      <td>{{ threat.get_pillar_display }}</td>
+      <td>
+        {% if threat.severity == "CRITICAL" %}<span style="color: red; font-weight: bold;">CRITICAL</span>
+        {% elif threat.severity == "HIGH" %}<span style="color: orange; font-weight: bold;">HIGH</span>
+        {% elif threat.severity == "MEDIUM" %}<span style="color: #cc9900;">MEDIUM</span>
+        {% else %}<span style="color: green;">LOW</span>{% endif %}
+      </td>
+      <td>{{ threat.title }}</td>
+      <td>{% if threat.is_resolved %}✅ Resolved{% else %}⏳ Open{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" style="text-align: center; padding: 20px;">No threat records yet. Add some via the Admin Panel.</td></tr>
+    {% endfor %}
+  </table>
+  <p style="margin-top: 20px;"><a href="/admin/dashboard/threatrecord/">➕ Add New Threat (Admin Panel)</a></p>
+{% endblock %}
