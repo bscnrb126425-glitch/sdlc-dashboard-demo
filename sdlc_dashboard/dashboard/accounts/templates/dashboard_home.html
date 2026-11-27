@@ -1,0 +1,464 @@
+{% extends "base.html" %} {% block content %}
+<style>
+  :root {
+    --bg-page: #f8fafc;
+    --bg-card: #ffffff;
+    --border: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .dash-wrapper {
+    max-width: 1180px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+  }
+
+  .dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.75rem;
+  }
+
+  .dash-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .dash-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin: 0.15rem 0 0;
+  }
+
+  .user-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover {
+    background: #f1f5f9;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-sm {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  input[type="text"],
+  select,
+  textarea {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.875rem;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    outline: none;
+  }
+
+  input[type="text"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .kpi-card.critical {
+    border-left: 4px solid #dc2626;
+    background: #fef2f2;
+  }
+
+  .kpi-card.resolved {
+    border-left: 4px solid #16a34a;
+    background: #f0fdf4;
+  }
+
+  .kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin: 0 0 0.4rem;
+  }
+
+  .kpi-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .kpi-card.critical .kpi-value {
+    color: #b91c1c;
+  }
+  .kpi-card.resolved .kpi-value {
+    color: #15803d;
+  }
+
+  .create-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.25rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .create-panel summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.925rem;
+    color: var(--primary);
+    user-select: none;
+  }
+
+  .create-form {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+
+  .table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    margin-bottom: 2rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  thead th {
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: #f8fafc;
+  }
+
+  .empty-row {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 2rem 1rem;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 999px;
+  }
+
+  .badge-LOW {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .badge-MEDIUM {
+    background: #fef3c7;
+    color: #b45309;
+  }
+  .badge-HIGH {
+    background: #ffedd5;
+    color: #c2410c;
+  }
+  .badge-CRITICAL {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .status-open {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+  .status-resolved {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+  }
+
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 0.75rem;
+  }
+</style>
+
+<div class="dash-wrapper">
+  <!-- Header -->
+  <div class="dash-header">
+    <div>
+      <h1>SDLC Infrastructure Threat Dashboard</h1>
+      <p class="dash-subtitle">Supply Chain &amp; Pipeline Security Observability</p>
+    </div>
+    <form method="post" action="{% url 'logout' %}" class="user-controls">
+      {% csrf_token %}
+      <span>Signed in as <strong>{{ request.user }}</strong></span>
+      <button type="submit" class="btn btn-sm">Logout</button>
+    </form>
+  </div>
+
+  <!-- 1. KPI Summary Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <p class="kpi-label">Total Threats</p>
+      <h2 class="kpi-value">{{ stats.total }}</h2>
+    </div>
+    <div class="kpi-card">
+      <p class="kpi-label">Open Threats</p>
+      <h2 class="kpi-value">{{ stats.open }}</h2>
+    </div>
+    <div class="kpi-card critical">
+      <p class="kpi-label">Open Critical</p>
+      <h2 class="kpi-value">{{ stats.critical }}</h2>
+    </div>
+    <div class="kpi-card resolved">
+      <p class="kpi-label">Resolved</p>
+      <h2 class="kpi-value">{{ stats.resolved }}</h2>
+    </div>
+  </div>
+
+  <!-- 2. Quick Create Threat Form -->
+  <details class="create-panel">
+    <summary>+ Log New SDLC Threat</summary>
+    <form method="post" action="{% url 'create_threat' %}" class="create-form">
+      {% csrf_token %}
+      <div class="form-row">
+        <select name="pillar" required>
+          {% for code, label in pillar_choices %}
+          <option value="{{ code }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+        <select name="severity" required>
+          {% for code, label in severity_choices %}
+          <option value="{{ code }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+        <input
+          type="text"
+          name="title"
+          placeholder="Threat title (e.g., Unpinned GitHub Action)"
+          required
+          style="flex: 1; min-width: 240px"
+        />
+      </div>
+      <textarea
+        name="description"
+        rows="2"
+        placeholder="Describe the vulnerability or threat vector..."
+        required
+      ></textarea>
+      <div>
+        <button type="submit" class="btn btn-primary">Save Threat Record</button>
+      </div>
+    </form>
+  </details>
+
+  <!-- 3. Filter Bar -->
+  <form method="get" class="filter-bar">
+    <select name="pillar">
+      <option value="">All SDLC Pillars</option>
+      {% for code, label in pillar_choices %} {% if selected_pillar == code %}
+      <option value="{{ code }}" selected>{{ label }}</option>
+      {% else %}
+      <option value="{{ code }}">{{ label }}</option>
+      {% endif %} {% endfor %}
+    </select>
+
+    <select name="severity">
+      <option value="">All Severities</option>
+      {% for code, label in severity_choices %} {% if selected_severity == code %}
+      <option value="{{ code }}" selected>{{ label }}</option>
+      {% else %}
+      <option value="{{ code }}">{{ label }}</option>
+      {% endif %} {% endfor %}
+    </select>
+
+    <select name="status">
+      <option value="">All Statuses</option>
+      {% if selected_status == "open" %}
+      <option value="open" selected>Open Only</option>
+      {% else %}
+      <option value="open">Open Only</option>
+      {% endif %} {% if selected_status == "resolved" %}
+      <option value="resolved" selected>Resolved Only</option>
+      {% else %}
+      <option value="resolved">Resolved Only</option>
+      {% endif %}
+    </select>
+
+    <button type="submit">Filter</button>
+    <a href="{% url 'dashboard_home' %}" style="align-self: center">Reset</a>
+  </form>
+
+  <!-- 4. Threat Records Table -->
+  <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse; margin-bottom: 2rem">
+    <thead>
+      <tr style="background: #f4f4f4; text-align: left">
+        <th>Pillar</th>
+        <th>Severity</th>
+        <th>Title & Description</th>
+        <th>Logged By</th>
+        <th>Timestamp</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for threat in threats %}
+      <tr>
+        <td>{{ threat.get_pillar_display }}</td>
+        <td><strong>{{ threat.get_severity_display }}</strong></td>
+        <td>
+          <strong>{{ threat.title }}</strong><br />
+          <small>{{ threat.description }}</small>
+        </td>
+        <td>{{ threat.created_by|default:"System" }}</td>
+        <td>{{ threat.timestamp|date:"M d, Y H:i" }}</td>
+        <td>{% if threat.is_resolved %}Resolved{% else %}Open{% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'toggle_threat_status' threat.pk %}">
+            {% csrf_token %}
+            <button type="submit">{% if threat.is_resolved %}Reopen{% else %}Resolve{% endif %}</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align: center">No threat records found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- 5. Recent Audit Logs -->
+  <h3>Recent Audit Trail</h3>
+  <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse">
+    <thead>
+      <tr style="background: #f4f4f4; text-align: left">
+        <th>Time</th>
+        <th>User</th>
+        <th>Action</th>
+        <th>Details</th>
+        <th>IP Address</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in recent_logs %}
+      <tr>
+        <td>{{ log.timestamp|date:"M d, Y H:i" }}</td>
+        <td>{{ log.user|default:"Anonymous" }}</td>
+        <td><strong>{{ log.get_action_display }}</strong></td>
+        <td>{{ log.details }}</td>
+        <td>{{ log.ip_address|default:"-" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="text-align: center">No audit activity recorded yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
