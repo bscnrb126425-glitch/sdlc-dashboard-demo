@@ -1,3 +1,9 @@
+import io
+import matplotlib
+matplotlib.use("Agg")  # Required for headless server rendering in Django
+import matplotlib.pyplot as plt
+from django.http import HttpResponse
+
 from django.shortcuts import render
 from .models import ThreatRecord
 from django.db.models import Count
@@ -6,6 +12,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from sdlc_dashboard.models import ThreatRecord, AuditLog
+
+
 
 
 def get_client_ip(request):
@@ -98,3 +106,62 @@ def toggle_threat_status(request, pk):
             ip_address=get_client_ip(request),
         )
     return redirect("dashboard_home")
+
+
+@login_required
+def pillar_chart(request):
+    pillars = [code for code, _ in ThreatRecord.PILLAR_CHOICES]
+    labels = ["IDE / Endpoint", "VCS", "CI/CD", "Registry", "Production"]
+
+    open_counts = [
+        ThreatRecord.objects.filter(pillar=p, is_resolved=False).count()
+        for p in pillars
+    ]
+    resolved_counts = [
+        ThreatRecord.objects.filter(pillar=p, is_resolved=True).count()
+        for p in pillars
+    ]
+
+    fig, ax = plt.subplots(figsize=(8.5, 3.6), dpi=120)
+    fig.patch.set_facecolor("#ffffff")
+    ax.set_facecolor("#f8fafc")
+
+    x = range(len(labels))
+    bar_width = 0.36
+
+    bars_open = ax.bar(
+        [i - bar_width / 2 for i in x],
+        open_counts,
+        width=bar_width,
+        label="Open Threats",
+        color="#dc2626",
+    )
+    bars_resolved = ax.bar(
+        [i + bar_width / 2 for i in x],
+        resolved_counts,
+        width=bar_width,
+        label="Resolved Threats",
+        color="#16a34a",
+    )
+
+    ax.set_title("SITF 5-Pillar Threat Simulation & Telemetry", fontsize=12, fontweight="bold", pad=12, color="#0f172a")
+    ax.set_ylabel("Threat Count", fontsize=9, color="#475569")
+    ax.set_xticks(list(x))
+    ax.set_xticklabels(labels, fontsize=9, color="#0f172a")
+    ax.yaxis.get_major_locator().set_params(integer=True)
+    ax.grid(axis="y", linestyle="--", alpha=0.4, color="#cbd5e1")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(frameon=False, fontsize=9)
+
+    ax.bar_label(bars_open, padding=2, fontsize=8)
+    ax.bar_label(bars_resolved, padding=2, fontsize=8)
+
+    plt.tight_layout()
+
+    buffer = io.BytesIO()
+    plt.savefig(buffer, format="png")
+    plt.close(fig)  # Free memory immediately
+    buffer.seek(0)
+
+    return HttpResponse(buffer.getvalue(), content_type="image/png")
