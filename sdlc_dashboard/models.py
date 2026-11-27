@@ -1,5 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.conf import settings
+
 
 class ThreatRecord(models.Model):
     PILLAR_CHOICES = (
@@ -21,7 +23,7 @@ class ThreatRecord(models.Model):
     description = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
     is_resolved = models.BooleanField(default=False)
-    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, blank=True, null=True)
 
     def __str__(self):
         return self.title
@@ -31,7 +33,7 @@ class AuditLog(models.Model):
         ("LOGIN", "Login"), ("LOGOUT", "Logout"), ("CREATE", "Create"),
         ("UPDATE", "Update"), ("DELETE", "Delete"), ("EXPORT", "Export"),
     )
-    user = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, blank=True, null=True)
     action = models.CharField(max_length=50, choices=ACTION_CHOICES)
     details = models.TextField(blank=True)
     ip_address = models.GenericIPAddressField(blank=True, null=True)
